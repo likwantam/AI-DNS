@@ -1,0 +1,60 @@
+name: Update AI DNS
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 22 * * *'
+permissions:
+  contents: write
+concurrency:
+  group: ai-dns-update
+  cancel-in-progress: false
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate module
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.request import urlopen
+          source = 'https://raw.githubusercontent.com/chikacya/anywhere-rules/main/rules/common/AI.arrs'
+          with urlopen(source, timeout=45) as response:
+              raw = response.read(1000001)
+          if len(raw) > 1000000:
+              raise ValueError('Unexpected source size')
+          domains = set()
+          pattern = re.compile(r'(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{1,62}')
+          excluded = {'api.github.com', 'google.com', 'googleapis.com', 'github.com', 'gstatic.com', 'googleusercontent.com'}
+          for line in raw.decode('utf-8-sig').splitlines():
+              kind, sep, value = line.partition(',')
+              domain = value.strip().lower()
+              if not sep or kind.strip() not in {'1', '2', '3'}:
+                  continue
+              if kind.strip() == '3' and domain != 'alkalimakersuite-pa.clients6.google.com':
+                  continue
+              if not pattern.fullmatch(domain) or domain in excluded or domain.endswith('.skk.moe'):
+                  continue
+              domains.add(domain)
+          if len(domains) < 30 or not {'chatgpt.com', 'claude.ai', 'gemini.google.com'} <= domains:
+              raise ValueError('Upstream validation failed; keeping previous module')
+          domains.update({'openai.com', 'oaistatic.com', 'oaiusercontent.com', 'claudeusercontent.com', 'muse.ai', 'pplx.ai', 'alkalimakersuite-pa.clients6.google.com'})
+          header = ['#!name=AI DNS Google', '#!desc=AI domains via Google DoH; automatically updated', '# Source: https://github.com/chikacya/anywhere-rules', '# Sukka upstream: https://github.com/SukkaW/Surge (AGPL-3.0)', '', '[Host]']
+          for domain in sorted(domains):
+              for host in (domain, '*.' + domain):
+                  header.append(f'{host} = server:https://8.8.8.8/dns-query')
+          Path('AI-DNS-Google.sgmodule').write_text('\n'.join(header) + '\n', encoding='utf-8')
+          print(f'Generated {len(domains)} domains')
+          PY
+      - name: Publish changed module
+        shell: bash
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add AI-DNS-Google.sgmodule
+          if ! git diff --cached --quiet; then
+            git commit -m 'Update AI DNS module'
+            git push
+          fi
