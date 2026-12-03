@@ -1,5 +1,5 @@
 #!name=AI DNS Google
-#!desc=AI domains via Google DoH; automatically updated
+#!desc=AI domains via Google DoH; automatically updated; Muse enhanced
 # Source: https://github.com/chikacya/anywhere-rules
 # Sukka upstream: https://github.com/SukkaW/Surge (AGPL-3.0)
 
@@ -72,6 +72,8 @@ deepmind.google = server:https://8.8.8.8/dns-query
 *.deepmind.google = server:https://8.8.8.8/dns-query
 dify.ai = server:https://8.8.8.8/dns-query
 *.dify.ai = server:https://8.8.8.8/dns-query
+ecto1usercontent.com = server:https://8.8.8.8/dns-query
+*.ecto1usercontent.com = server:https://8.8.8.8/dns-query
 file.oaiusercontent.com = server:https://8.8.8.8/dns-query
 *.file.oaiusercontent.com = server:https://8.8.8.8/dns-query
 g.ai = server:https://8.8.8.8/dns-query
@@ -100,6 +102,10 @@ makersuite.google.com = server:https://8.8.8.8/dns-query
 *.makersuite.google.com = server:https://8.8.8.8/dns-query
 meta.ai = server:https://8.8.8.8/dns-query
 *.meta.ai = server:https://8.8.8.8/dns-query
+metaaiusercontent.com = server:https://8.8.8.8/dns-query
+*.metaaiusercontent.com = server:https://8.8.8.8/dns-query
+metaaivm.com = server:https://8.8.8.8/dns-query
+*.metaaivm.com = server:https://8.8.8.8/dns-query
 muse.ai = server:https://8.8.8.8/dns-query
 *.muse.ai = server:https://8.8.8.8/dns-query
 notebooklm.google = server:https://8.8.8.8/dns-query
@@ -136,3 +142,6 @@ sora.com = server:https://8.8.8.8/dns-query
 *.sora.com = server:https://8.8.8.8/dns-query
 x.ai = server:https://8.8.8.8/dns-query
 *.x.ai = server:https://8.8.8.8/dns-query
+graph.facebook.com = server:https://8.8.8.8/dns-query
+meta-agents-apps.workers.dev = server:https://8.8.8.8/dns-query
+meta.graph.meta.com = server:https://8.8.8.8/dns-query
