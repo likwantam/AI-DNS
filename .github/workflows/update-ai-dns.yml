@@ -2,7 +2,7 @@ name: Update AI DNS
 on:
   workflow_dispatch:
   schedule:
-    - cron: '37 22 * * *'
+    - cron: '37 10,22 * * *'
 permissions:
   contents: write
 concurrency:
