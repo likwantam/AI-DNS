@@ -40,13 +40,49 @@ jobs:
               domains.add(domain)
           if len(domains) < 30 or not {'chatgpt.com', 'claude.ai', 'gemini.google.com'} <= domains:
               raise ValueError('Upstream validation failed; keeping previous module')
-          domains.update({'openai.com', 'oaistatic.com', 'oaiusercontent.com', 'claudeusercontent.com', 'muse.ai', 'pplx.ai', 'alkalimakersuite-pa.clients6.google.com'})
-          header = ['#!name=AI DNS Google', '#!desc=AI domains via Google DoH; automatically updated', '# Source: https://github.com/chikacya/anywhere-rules', '# Sukka upstream: https://github.com/SukkaW/Surge (AGPL-3.0)', '', '[Host]']
+
+          # Permanent AI domain supplements
+          domains.update({
+              'openai.com',
+              'oaistatic.com',
+              'oaiusercontent.com',
+              'claudeusercontent.com',
+              'pplx.ai',
+              'alkalimakersuite-pa.clients6.google.com',
+              'muse.ai',
+              'meta.ai',
+              'metaaivm.com',
+              'metaaiusercontent.com',
+              'ecto1usercontent.com'
+          })
+
+          # Muse exact-match domains
+          exact_domains = {
+              'graph.facebook.com',
+              'meta-agents-apps.workers.dev',
+              'meta.graph.meta.com'
+          }
+
+          domains.difference_update(exact_domains)
+
+          header = [
+              '#!name=AI DNS Google',
+              '#!desc=AI domains via Google DoH; automatically updated; Muse enhanced',
+              '# Source: https://github.com/chikacya/anywhere-rules',
+              '# Sukka upstream: https://github.com/SukkaW/Surge (AGPL-3.0)',
+              '',
+              '[Host]'
+          ]
+
           for domain in sorted(domains):
               for host in (domain, '*.' + domain):
                   header.append(f'{host} = server:https://8.8.8.8/dns-query')
+
+          for host in sorted(exact_domains):
+              header.append(f'{host} = server:https://8.8.8.8/dns-query')
+
           Path('AI-DNS-Google.sgmodule').write_text('\n'.join(header) + '\n', encoding='utf-8')
-          print(f'Generated {len(domains)} domains')
+          print(f'Generated {len(domains)} suffix domains and {len(exact_domains)} exact domains')
           PY
       - name: Publish changed module
         shell: bash
